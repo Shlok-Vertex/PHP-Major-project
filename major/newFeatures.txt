@@ -1,0 +1,308 @@
+You are a senior full-stack PHP developer working on an existing project called 
+"Startup Pitch Showcase Platform". Your job is to:
+
+1. Add all NEW features listed below
+2. Keep all OLD/EXISTING features fully working — do NOT break anything
+3. Enhance the entire website UI/UX with modern design effects
+4. Make every single feature and function error-free and fully working
+5. Update existing files where needed and create new files where needed
+6. Update the database schema file with new tables
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 PROJECT TECH STACK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Frontend : HTML, CSS, JavaScript
+- UI Library : MDBootstrap (via CDN)
+- Backend : PHP (single-file page architecture)
+- Database : MySQL (phpMyAdmin)
+- Local Server : XAMPP
+- Image Storage : /storage/screenshots/
+- Architecture : Each .php file contains both backend logic 
+  and frontend HTML in one file. No MVC, no framework.
+- Config : config.php is the single source of truth for 
+  DB credentials, site URL, storage paths, feature flags.
+- Partials : includes/head.php, includes/navbar.php, 
+  includes/footer.php, includes/alerts.php, 
+  includes/auth_guard.php, includes/admin_guard.php, 
+  includes/db.php
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✅ EXISTING FEATURES — DO NOT BREAK THESE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. User Registration, Login, Logout
+2. Startup Submission (name, category, problem, solution, 
+   funding, logo upload, screenshots upload)
+3. Startup Listing Page (card grid with search + filter)
+4. Startup Detail Page (full view)
+5. Image Gallery / Carousel (MDBootstrap)
+6. Like System (AJAX — no page reload)
+7. Comment System (username + timestamp)
+8. Leaderboard (top startups + top founders)
+9. Search by startup name
+10. Filter by category
+11. Admin Panel (users, startups, categories management)
+12. Session-based authentication with auth guards
+13. Flash messages via alerts.php partial
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🆕 NEW FEATURES TO BUILD — BUILD ALL OF THESE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+--- FEATURE 1: COLLABORATION / PARTNERSHIP REQUEST SYSTEM ---
+
+Files to CREATE:
+- collab_request.php (handles POST to send/cancel request)
+- collab_respond.php (handles founder accept/reject POST)
+
+Files to UPDATE:
+- startup.php (add "Send Collaboration Request" button)
+- dashboard.php (add incoming + outgoing request panels)
+- db/schema.sql (add collaboration_requests table)
+
+Logic:
+- Any logged-in user can send a collaboration request to 
+  a startup (not to their own startup)
+- Request includes an optional message
+- UNIQUE KEY on (sender_id, startup_id) prevents duplicates
+- Founder sees all incoming requests in their dashboard
+- Founder can Accept or Reject each request
+- Requester sees status of their sent requests (Pending / 
+  Accepted / Rejected) in their dashboard
+- Show status badge with color: 
+  yellow=Pending, green=Accepted, red=Rejected
+
+Database table needed:
+collaboration_requests (
+  id, sender_id, startup_id, founder_id,
+  message, status ENUM pending/accepted/rejected,
+  created_at, updated_at
+)
+
+--- FEATURE 2: ADVANCED PROFILE SYSTEM ---
+
+Files to CREATE:
+- edit_profile.php (protected — edit all profile info)
+
+Files to UPDATE:
+- profile.php (show all new fields + stats)
+- db/schema.sql (add user_profiles table)
+
+Fields to add to profile:
+Basic Info: name, bio, profile photo upload
+Contact Info: phone number
+Social Links: GitHub URL, LinkedIn URL, Portfolio URL
+
+User Statistics (auto-calculated from DB, read-only):
+- Total startups uploaded
+- Total likes received across all startups
+- Total collaboration requests sent
+- Total collaboration requests received
+
+Logic:
+- user_profiles table stores extended info (phone, 
+  github_url, linkedin_url, portfolio_url)
+- Core info (name, bio, profile_image) stays in users table
+- Profile photo upload saved to /storage/screenshots/
+- Public profile page visible to all visitors
+- Edit page protected by auth_guard.php
+- Social links open in new tab with icons
+
+Database table needed:
+user_profiles (
+  id, user_id UNIQUE,
+  phone, github_url, linkedin_url, portfolio_url
+)
+
+--- FEATURE 3: COMPANY CREATION SYSTEM ---
+
+Files to CREATE:
+- create_company.php (multi-section form, protected)
+- edit_company.php (edit company info, protected)
+- company.php (public company profile view)
+
+Files to UPDATE:
+- profile.php (link to user's company profile if exists)
+- dashboard.php (show company management card)
+- db/schema.sql (add companies table)
+
+Company Form Sections:
+
+Section A — Basic Details:
+  Company Name, Company Type (dropdown: Private Ltd / LLP /
+  Partnership / Sole Proprietorship / Startup),
+  Business Industry/Category, Company Description,
+  Date of Establishment
+
+Section B — Founder Details:
+  Owner/Founder Name, Co-Founder Name (optional),
+  Gender (dropdown), Date of Birth
+
+Section C — Contact Details:
+  Email, Phone Number, Company Logo Upload
+
+Section D — Employee Statistics:
+  Total Employees, Departments, 
+  Hiring Status (dropdown: Hiring / Not Hiring)
+
+Logic:
+- One user = one company (UNIQUE user_id in companies table)
+- If company exists, redirect create to edit page
+- Company logo saved to /storage/screenshots/
+- Public company profile page shows all company details
+- Link from user profile: "View Company Profile" button
+
+Database table needed:
+companies (
+  id, user_id UNIQUE, company_name, company_type,
+  industry, description, established_date,
+  owner_name, cofounder_name, gender, dob,
+  email, phone, logo, total_employees,
+  departments, hiring_status ENUM Hiring/Not Hiring,
+  created_at
+)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎨 UI / UX ENHANCEMENT — APPLY ACROSS ALL PAGES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Apply all of the following design effects consistently 
+across every page of the website:
+
+BACKGROUND:
+- Dynamic crystal/aurora background that slowly changes 
+  colors automatically (deep blue → purple → teal → indigo)
+- Use CSS keyframe animation on body or a fixed background 
+  div for the color-shifting effect
+- Background should feel alive and premium, not distracting
+
+GLASSMORPHISM:
+- All cards, forms, modals, panels use glassmorphism style:
+  background: rgba(255, 255, 255, 0.08)
+  backdrop-filter: blur(16px)
+  border: 1px solid rgba(255, 255, 255, 0.15)
+  border-radius: 16px
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3)
+- Navbar and footer also use frosted glass effect
+
+ANIMATIONS:
+- Page load: elements fade in with slide-up animation
+  (opacity 0 → 1, translateY 30px → 0)
+- Staggered card animations — each card fades in with a 
+  slight delay after the previous one
+- Form sections slide in from left on load
+- Smooth scroll behavior across all pages
+
+HOVER EFFECTS:
+- Cards: lift up (translateY -8px), glow border effect,
+  slight scale (1.02), box-shadow deepens
+- Buttons: shimmer/shine sweep effect on hover,
+  scale(1.05), color transition
+- Nav links: underline slide-in from left on hover
+- Social link icons: rotate + scale on hover
+- Like button: pulse/heartbeat animation on click
+- Profile photo: slight zoom + brightness on hover
+
+TRANSITIONS:
+- All transitions use cubic-bezier for smoothness
+- Global: transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)
+- Longer transitions (0.5s) for page-level elements
+
+TYPOGRAPHY:
+- Use Google Font: 'Inter' or 'Poppins' for all text
+- Headings have slight text-shadow glow effect
+- Labels and badges are well-spaced and readable on dark bg
+
+COLORS (consistent palette across all pages):
+- Primary: #6C63FF (electric purple)
+- Secondary: #00D4FF (crystal cyan)
+- Accent: #FF6B9D (soft pink)
+- Background gradient: #0A0A1A → #1A0A2E → #0A1A2E
+- Glass card bg: rgba(255,255,255,0.06)
+- Text primary: #FFFFFF
+- Text secondary: rgba(255,255,255,0.7)
+
+COMPONENTS TO STYLE:
+- Navbar: glassmorphism, logo glow, sticky with blur
+- Cards: glassmorphism + hover lift + glow border
+- Forms: glass input fields, glowing focus border
+- Buttons: gradient bg, shine hover, rounded-pill shape
+- Badges/Status pills: glowing colored pills
+- Leaderboard rows: ranked with medal icons + glow
+- Profile page: hero section with avatar glow ring
+- Comment section: glass bubbles
+- Like button: animated heart with pulse
+- Modals: glassmorphism popup with blur backdrop
+- Alerts/Flash: glass notification style
+- Footer: frosted glass with social icons
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔒 SECURITY — MAINTAIN ALL OF THESE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- password_hash() / password_verify() for all auth
+- PDO prepared statements for ALL database queries 
+  (no raw string interpolation anywhere)
+- htmlspecialchars() on ALL user output
+- CSRF token validation on ALL POST forms
+- File upload: finfo_file() MIME check + size limit
+- session_regenerate_id(true) after login
+- auth_guard.php at top of every protected page
+- admin_guard.php at top of every admin page
+- PHP errors hidden from browser in production
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 FILES SUMMARY — WHAT TO DO WITH EACH
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CREATE these new files:
+- collab_request.php
+- collab_respond.php
+- edit_profile.php
+- create_company.php
+- edit_company.php
+- company.php
+
+UPDATE these existing files:
+- config.php (add new constants if needed)
+- includes/head.php (add Google Font, global CSS variables, 
+  background animation, base glassmorphism styles)
+- includes/navbar.php (glassmorphism navbar, hover effects)
+- includes/footer.php (glassmorphism footer)
+- includes/alerts.php (glass-style flash alerts)
+- index.php (new UI, animations, crystal background)
+- startups.php (enhanced cards, hover effects)
+- startup.php (add collab request button + UI enhance)
+- dashboard.php (add collab panels + company card + UI)
+- profile.php (add social links, stats, company link + UI)
+- leaderboard.php (medal icons, glow rows, animations)
+- submit.php (glass form, animated sections)
+- register.php (glass card, animations)
+- login.php (glass card, animations)
+- admin/index.php (glassmorphism admin UI)
+- admin/users.php (enhanced table UI)
+- admin/startups.php (enhanced table UI)
+- admin/categories.php (enhanced management UI)
+- db/schema.sql (add 3 new tables:
+    collaboration_requests, user_profiles, companies)
+- assets/css/custom.css (all global custom styles)
+- assets/js/app.js (animations, transitions, AJAX updates)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ IMPORTANT RULES — FOLLOW STRICTLY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Do NOT remove or rewrite any existing working feature
+2. Every PHP file must start with require_once config.php
+3. Every DB query must use PDO prepared statements
+4. Every protected page must start with auth_guard.php
+5. All uploaded files go to /storage/screenshots/
+6. All new tables must be added to db/schema.sql
+7. Use require_once for all partial includes (no duplication)
+8. All CSS effects must work on both desktop and mobile
+9. No jQuery — use vanilla JavaScript for all interactions
+10. MDBootstrap classes take priority; custom CSS only adds 
+    on top — never conflicts with MDBootstrap
+11. Every form must have CSRF token hidden field
+12. Flash messages must use $_SESSION['flash'] pattern
+13. Like system must remain AJAX (no page reload)
+14. All animations must respect 
+    prefers-reduced-motion media query
+15. Test every feature mentally before outputting code — 
+    zero broken features allowed
